@@ -1,0 +1,12 @@
+# This file is machine-generated - editing it directly is not advised
+
+julia_version = "1.11.5"
+manifest_format = "2.0"
+project_hash = "472ed231d66edd6dc86ed50b9b364ce601836cf5"
+
+[[deps.EnerginetData]]
+git-tree-sha1 = "adb666b3b0360ff95034d4100a7ff79d3a185e13"
+repo-rev = "main"
+repo-url = "/Users/licro/.julia/dev/EnerginetData.jl"
+uuid = "0b66d4a2-2de9-4a86-a659-977f8097bc32"
+version = "1.0.0-DEV"
