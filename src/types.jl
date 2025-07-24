@@ -295,9 +295,9 @@ function Dataset(d::Dict{String, Any})
     path_api = joinpath(_energinet_api[:baseurl], "dataset", name)
     api = EnerginetAPI(path_api, _energinet_api[:timeout], _energinet_api[:headers])
 
-    println(api)
-    # columns = _fetch_api_data(api; limit=1) |> keys |> collect
-    columns = nothing
+    # println(api)
+    columns = _fetch_api_data(api; limit=1)[1] |> keys |> collect
+    # columns = nothing
     
     return Dataset(title, description, lastupdated, name, id, api, columns)
 end
