@@ -158,7 +158,7 @@ function get_datasets(api::EnerginetAPI; pathdatasets=joinpath("meta", "Dataset"
             dataset = Dataset(item)
             push!(datasets, dataset)
         catch e
-            @warn "Failed to parse dataset" item=item exception=e
+            @warn "Failed to parse dataset" item=item exception=e name=item
             continue  # Skip invalid datasets rather than failing completely
         end
     end

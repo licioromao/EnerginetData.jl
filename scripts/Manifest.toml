@@ -36,7 +36,7 @@ version = "1.11.0"
 
 [[deps.EnerginetData]]
 deps = ["Dates", "HTTP", "JSON"]
-git-tree-sha1 = "e90c2e15c71d83bf2d778c4c31e9b9837592441d"
+git-tree-sha1 = "8a0bc0d99ffe488b281b33378fca342cb9920af0"
 repo-rev = "main"
 repo-url = "/Users/licro/.julia/dev/EnerginetData.jl"
 uuid = "0b66d4a2-2de9-4a86-a659-977f8097bc32"
