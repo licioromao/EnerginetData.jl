@@ -2,7 +2,9 @@ module EnerginetData
 
 using HTTP
 using JSON
-using Dates
+using Dates, TSFrames
+using DataFrames
+
 
 import Base: joinpath
 

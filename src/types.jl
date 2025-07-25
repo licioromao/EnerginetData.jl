@@ -301,3 +301,13 @@ function Dataset(d::Dict{String, Any})
     
     return Dataset(title, description, lastupdated, name, id, api, columns)
 end
+
+
+### API Filters
+
+mutable struct Filter
+    start
+    endperiod
+    columns
+
+end

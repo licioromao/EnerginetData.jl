@@ -157,3 +157,22 @@ function _fetch_api_data(d::Dataset; kwargs...)
         kwargs...
     ) 
 end
+
+function _fetch_api_data_timeseries(d::Dataset; time_col::Symbol=:HourDK, kwargs...)
+    if isnothing(d._api)
+        error("Dataset API is not initialized")
+    end
+
+    # Fetch data
+    records = _fetch_api_data(d._api; kwargs...)
+    df = DataFrame(records)
+
+    df[!, time_col] = _parse_datetime.(df[!, time_col])
+
+    # Ensure time column exists
+    if !(String(time_col) in names(df))
+        error("Time column $time_col not found in dataset")
+    else
+        return TSFrame(df, time_col)
+    end
+end
