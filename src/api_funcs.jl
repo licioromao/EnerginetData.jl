@@ -165,3 +165,96 @@ function get_datasets(api::EnerginetAPI; pathdatasets=joinpath("meta", "Dataset"
     
     return datasets
 end
+
+"""
+    get_datasets(api::EnerginetAPI, name::String; include_discontinued::Bool=false)::Union{Dataset, Nothing}
+
+Retrieve a specific dataset by name from the Energinet API.
+
+# Arguments
+- `api::EnerginetAPI`: API client instance
+- `name::String`: Name of the dataset to retrieve
+- `include_discontinued::Bool`: Whether to include discontinued datasets (default: false)
+
+# Returns
+- `Union{Dataset, Nothing}`: Dataset object if found and valid, or `nothing` if discontinued (when `include_discontinued=false`)
+
+# Examples
+```julia
+api = EnerginetAPI()
+
+# Get a specific dataset
+dataset = get_datasets(api, "ElspotPrices")
+
+# Include discontinued datasets
+dataset = get_datasets(api, "SomeOldDataset", include_discontinued=true)
+```
+
+# Notes
+- Returns `nothing` and issues a warning if the dataset is discontinued and `include_discontinued=false`
+- Throws an error if the dataset name doesn't exist
+- Uses the "meta/Dataset/{name}" endpoint
+
+See also: [`get_datasets(api::EnerginetAPI)`](@ref), [`Dataset`](@ref)
+"""
+function get_datasets(api::EnerginetAPI, name::String; include_discontinued::Bool=false)::Union{Dataset, Nothing}
+    endrequest = joinpath("meta", "Dataset", name)
+
+    response = api_request(api, endrequest)
+    if !include_discontinued && haskey(response, "title") && occursin(r"discontinued"i, response["title"])
+        @warn "Dataset '$name' is discontinued and cannot be fetched. Returning nothing."
+        return nothing
+    end
+
+    return Dataset(response)
+
+end
+
+"""
+    get_datasets(api::EnerginetAPI, names::Vector{String})::Vector{Dataset}
+
+Retrieve multiple datasets by their names from the Energinet API.
+
+# Arguments
+- `api::EnerginetAPI`: API client instance
+- `names::Vector{String}`: Vector of dataset names to retrieve
+
+# Returns
+- `Vector{Dataset}`: Array of Dataset objects for successfully retrieved datasets
+
+# Examples
+```julia
+api = EnerginetAPI()
+
+# Get multiple datasets
+dataset_names = ["ElspotPrices", "ConsumptionDE35Hour", "ProductionAndConsumptionSettlement"]
+datasets = get_datasets(api, dataset_names)
+```
+
+# Notes
+- Silently skips datasets that cannot be retrieved (e.g., discontinued datasets)
+- Does not include discontinued datasets (uses default `include_discontinued=false`)
+- Returns only successfully retrieved datasets
+- Useful for batch processing multiple datasets
+
+See also: [`get_datasets(api::EnerginetAPI, name::String)`](@ref), [`Dataset`](@ref)
+"""
+function get_datasets(api::EnerginetAPI, names::Vector{String}; kwargs...)::Vector{Dataset}
+    datasets = Dataset[]
+    for name in names
+        dataset = get_datasets(api, name; kwargs...)
+        if !isnothing(dataset)
+            push!(datasets, dataset)
+        end
+    end
+    return datasets
+end
+
+function get_datasets(api::EnerginetAPI, dic::Dict{Symbol, Vector{String}}; kwargs...)::Dict{Symbol, Vector{Dataset}}
+    datasets = Dict{Symbol, Vector{Dataset}}()
+    for (key, value) in dic
+        dataset = get_datasets(api, value; kwargs...)
+        datasets[key] = dataset
+    end
+    return datasets
+end

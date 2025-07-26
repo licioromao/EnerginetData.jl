@@ -166,6 +166,32 @@ end
 """
 api(d::Dataset) = d._api
 
+"""
+    columns(d::Dataset)
+
+Get the available column names for a dataset.
+
+# Arguments
+- `d::Dataset`: The dataset object
+
+# Returns
+- `Union{Vector{String}, Nothing}`: Vector of column names, or `nothing` if not available
+
+# Examples
+```julia
+cols = columns(dataset)
+if !isnothing(cols)
+    println("Available columns: ", join(cols, ", "))
+end
+```
+
+# Notes
+- Column names are discovered automatically when the Dataset is created
+- Returns `nothing` if column discovery failed or dataset has no data
+- Useful for understanding the structure of the dataset before fetching data
+"""
+columns(d::Dataset) = d.columns
+
 # Custom date formatting functions
 """
     lastupdated_readable(d::Dataset)
@@ -295,19 +321,10 @@ function Dataset(d::Dict{String, Any})
     path_api = joinpath(_energinet_api[:baseurl], "dataset", name)
     api = EnerginetAPI(path_api, _energinet_api[:timeout], _energinet_api[:headers])
 
-    # println(api)
+    println(api)
     columns = _fetch_api_data(api; limit=1)[1] |> keys |> collect
     # columns = nothing
     
     return Dataset(title, description, lastupdated, name, id, api, columns)
 end
 
-
-### API Filters
-
-mutable struct Filter
-    start
-    endperiod
-    columns
-
-end
