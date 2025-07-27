@@ -1,7 +1,11 @@
 using Revise
 using JSON
 using EnerginetData
-using Plots, TSFrames
+using TSFrames
+using Dates
+# using PGFPlots
+# using PGFPlotsX
+using Plots
 
 # Nordic areas
 _bidding_zones = [
@@ -38,65 +42,60 @@ interesting_datates = Dict(
 
 # Test code
 _api = EnerginetData.EnerginetAPI()
-rp = EnerginetData.get_datasets(_api, frequency_datasets; include_discontinued=false) 
+rp = EnerginetData.get_datasets(_api, "AfrrReservesNordic"; include_discontinued=true) 
+   
+d₂ = EnerginetData._fetch_api_data_timeseries(rp; 
+    time_col=:HourDK,
+    limit=100000, 
+    filter="{\"PriceArea\": [\"DK1\"]}"
+    # columns="$(r₂.columns[1]),$(r₂.columns[3]),PriceArea"
+)
 
-tmp = 0
-for (k, v) in rp
-    global tmp += count(x -> "PriceArea" in EnerginetData.columns(x), v)
-end
+plot(d₂[:, [:Index, :aFRR_DownPurchased, :aFRR_UpPurchased]],
+    linewidth=2.0
+)
 
 
-
-
-
-
-
-# r = EnerginetData.get_datasets(_api, "AfrrEnergyActivated"; include_discontinued=true)
-# r₁ = EnerginetData.get_datasets(_api, frequency_datasets[:aFRR]; include_discontinued=false)
-# r₂ = EnerginetData.get_datasets(_api, frequency_datasets; include_discontinued=true)
-
-# d = EnerginetData._fetch_api_data_timeseries(r; 
-#     time_col=:ActivationTime,
-#     limit=100 
-#     # filter="{\"PriceArea\": [\"DK1\"]}"
-#     # columns="$(r.columns[1]),$(r.columns[3]),PriceArea"
+# @pgf Axis(
+#     {
+#         xlabel=raw"HourDK",
+#         ylabel="Value"
+#     },
+#     Plot(
+#         Table(DataFrame(d₂[:,[:Index, :aFRR_DownPurchased]]))
+#         # d₂[:,"aFRR_DownPurchased"]
+#     )
 # )
 
-# d₁ = EnerginetData._fetch_api_data_timeseries(r₁; 
-#     time_col=[:ActivationTime, :HourDK],
-#     limit=100 
-#     # filter="{\"PriceArea\": [\"DK1\"]}"
-#     # columns="$(r₁.columns[1]),$(r₁.columns[3]),PriceArea"
-# )
-    
-# d₂ = EnerginetData._fetch_api_data_timeseries(r₂; 
-#     time_col=tmp_dic,
-#     limit=1000 
-#     # filter="{\"PriceArea\": [\"DK1\"]}"
-#     # columns="$(r₂.columns[1]),$(r₂.columns[3]),PriceArea"
+
+# plot(d₂, :HourDK, :PriceArea, :Value; 
+#     title="AfrrReservesNordic - PriceArea",
+#     xlabel="HourDK", ylabel="Value",
+#     legend=true, grid=true,
+#     style=:line
 # )
 
-# ex = EnerginetData._fetch_api_data_timeseries(
-#     d[:aFRR][1]; 
-#     Dict(
-#         :limit=>100,
-#         :filter=>"{\"PriceArea\": [\"DK1\"]}",
-#         :columns=>"$(d[:aFRR][1].columns[4]),$(d[:aFRR][1].columns[5]),HourDK,PriceArea"
-#     )...
-# )
+# TODO: Check whether I will decide to include this
 
-# # Plot the time series data
-# p1 = plot(ex, [:aFRR_UpPurchased, :aFRR_DownPurchased], 
-#           title="aFRR Up Purchased Power (DK1)", 
-#           labels=["Up Purchased", "Down Purchased"],
-#           xlabel="Time", 
-#           ylabel="Power (MW)",
-#           linewidth=1.5,
-#           color=[:blue, :red])
+# function _parse_iso8601_datetime(dt_str::String)::DateTime
+#     # Parse ISO 8601 datetime string
+#     try
+#         exp = r"P(\d*)Y(\d*)M(\d*)DT(\d*)H(\d*)M(\d*)S"
+#         tmp = match(exp, dt_str).captures
+#         year = parse(Int, tmp[1])
+#         month = parse(Int, tmp[2])
+#         day = parse(Int, tmp[3])
+#         hour = parse(Int, tmp[4])
+#         minute = parse(Int, tmp[5])
+#         second = parse(Int, tmp[6])
 
-# display(p1)
-# # gui(p1)
-
+#         return DateTime(year, month, day, hour, minute, second)
+#         # return DateTime(year, month, day, hour, minute, second)
+#     catch e
+#         @warn "Failed to parse ISO 8601 datetime: $dt_str" exception=e
+#         return nothing
+#     end
+# end
 
 
 

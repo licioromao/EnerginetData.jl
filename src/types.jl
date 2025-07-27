@@ -135,13 +135,14 @@ end
 
 # TODO: Need to parse date strings 
 
-struct OptionAPI
-    start_day::Union{String, Date}
-    end_day::Date
-    columns::String
-    filter::
-    sort::Pair{String, String}
-    offset::Int
-    limit::Int
-end
+
+# struct OptionAPI
+#     start_day::Union{String, Date}
+#     end_day::Date
+#     columns::String
+#     filter::
+#     sort::Pair{String, String}
+#     offset::Int
+#     limit::Int
+# end
 
