@@ -11,6 +11,13 @@ frequency_datasets = Dict(
     :mFRR => ["mFRRCapacityMarket", "MfrrCapacityMarketExtra", "MfrrReservesDK1", "MfrrReservesDK2"]
 )
 
+tmp_dic = Dict(
+    :aFRR => [:HourDK,:ActivationTime,:HourDK,:HourDK],
+    :FCR => [:HourDK,:HourDK,:HourDK,:HourDK],
+    :FRR => [:HourDK,:HourDK,:HourDK],
+    :mFRR => [:HourDK,:HourDK,:HourDK,:HourDK]
+)
+
 interesting_datates = Dict(
     :electricityPrices => ["Elspotprices", "DatahubPricelist"],
     :electricityConsumption => ["ConsumptionPerGridarea", "DeclarationTransmissionGridmix"],
@@ -27,7 +34,7 @@ _api = EnerginetData.EnerginetAPI()
 
 r = EnerginetData.get_datasets(_api, "AfrrEnergyActivated"; include_discontinued=true)
 r₁ = EnerginetData.get_datasets(_api, frequency_datasets[:aFRR]; include_discontinued=false)
-r₂ = EnerginetData.get_datasets(_api, frequency_datasets; include_discontinued=false)
+r₂ = EnerginetData.get_datasets(_api, frequency_datasets; include_discontinued=true)
 
 d = EnerginetData._fetch_api_data_timeseries(r; 
     time_col=:ActivationTime,
@@ -41,6 +48,13 @@ d₁ = EnerginetData._fetch_api_data_timeseries(r₁;
     limit=100 
     # filter="{\"PriceArea\": [\"DK1\"]}"
     # columns="$(r₁.columns[1]),$(r₁.columns[3]),PriceArea"
+)
+    
+d₂ = EnerginetData._fetch_api_data_timeseries(r₂; 
+    time_col=tmp_dic,
+    limit=1000 
+    # filter="{\"PriceArea\": [\"DK1\"]}"
+    # columns="$(r₂.columns[1]),$(r₂.columns[3]),PriceArea"
 )
 
 # ex = EnerginetData._fetch_api_data_timeseries(

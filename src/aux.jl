@@ -1,37 +1,9 @@
 """
     _parse_datetime(date_str::String)
 
-Internal function to parse datetime strings from various formats commonly used in APIs.
+Parse datetime strings from common API formats (ISO 8601, space-separated, date-only, etc.).
 
-# Arguments
-- `date_str::String`: The datetime string to parse
-
-# Returns
-- `DateTime`: Parsed datetime object
-
-# Throws
-- `ErrorException`: If the date string cannot be parsed in any of the supported formats
-
-# Supported Formats
-- ISO 8601 with milliseconds and timezone: "yyyy-mm-ddTHH:MM:SS.sssZ"
-- ISO 8601 with timezone: "yyyy-mm-ddTHH:MM:SSZ"  
-- ISO 8601 basic: "yyyy-mm-ddTHH:MM:SS"
-- Space-separated: "yyyy-mm-dd HH:MM:SS"
-- Date only: "yyyy-mm-dd"
-- European format: "dd/mm/yyyy HH:MM:SS"
-- US format: "mm/dd/yyyy HH:MM:SS"
-
-# Examples
-```julia
-dt1 = _parse_datetime("2025-07-24T14:30:00Z")
-dt2 = _parse_datetime("2025-07-24 14:30:00")
-dt3 = _parse_datetime("2025-07-24")
-```
-
-# Notes
-- Tries formats in order of most common first
-- Falls back to Julia's automatic parsing as last resort
-- Internal function (prefixed with underscore) - not part of public API
+Returns `DateTime` object or throws `ErrorException` if parsing fails.
 """
 function _parse_datetime(date_str::String)
     formats = [
@@ -63,34 +35,8 @@ end
 """
     _fetch_api_data(api::EnerginetAPI; kwargs...)
 
-Internal function to fetch data from the Energinet API with flexible query parameters.
-
-# Arguments
-- `api::EnerginetAPI`: API client instance
-- `kwargs...`: Arbitrary keyword arguments converted to query parameters
-
-# Returns
-- `Vector`: Array of data records from the API response
-
-# Query Parameter Handling
-- `:filter`: String values passed through unchanged (for JSON filters)
-- All other parameters: Converted to strings
-
-# Examples
-```julia
-api = EnerginetAPI()
-data = _fetch_api_data(api, 
-    limit=100, 
-    start="2025-01-01", 
-    filter="{\"PriceArea\": [\"DK1\"]}")
-```
-
-# Notes
-- Internal function - builds endpoint dynamically
-- Extracts "records" field from API response
-- Part of the low-level API infrastructure
-
-See also: [`_fetch_api_data(::Dataset)`](@ref), [`api_request`](@ref)
+Fetch data from Energinet API with flexible query parameters.
+Returns array of data records from API response.
 """
 function _fetch_api_data(
     api::EnerginetAPI; 
@@ -115,37 +61,8 @@ end
 """
     _fetch_api_data(d::Dataset; kwargs...)
 
-Convenience method to fetch data for a specific dataset using its associated API client.
-
-# Arguments
-- `d::Dataset`: Dataset object with associated API client
-- `kwargs...`: Query parameters passed to the underlying API request
-
-# Returns
-- `Vector`: Array of data records for the specified dataset
-
-# Throws
-- `ErrorException`: If the dataset's API client is not initialized
-
-# Examples
-```julia
-# Assuming 'dataset' is a Dataset object
-data = _fetch_api_data(dataset, 
-    limit=50, 
-    start="2025-07-01", 
-    end="2025-07-31")
-
-# With filtering
-filtered_data = _fetch_api_data(dataset,
-    filter="{\"PriceArea\": [\"DK1\"]}")
-```
-
-# Notes
-- Delegates to the `_fetch_api_data(::EnerginetAPI)` method
-- Requires the dataset to have been created with an associated API client
-- Internal function - users should prefer higher-level dataset methods
-
-See also: [`_fetch_api_data(::EnerginetAPI)`](@ref), [`Dataset`](@ref)
+Fetch data for a dataset using its associated API client.
+Throws error if dataset's API client is not initialized.
 """
 function _fetch_api_data(d::Dataset; kwargs...)
     if isnothing(d._api)
@@ -158,19 +75,33 @@ function _fetch_api_data(d::Dataset; kwargs...)
     ) 
 end
 
-# TODO: Continue from here. Need to make this functions and then update the timeseries version
+"""
+    _fetch_api_data(d::Vector{Dataset}; kwargs...)
 
+Fetch data for multiple datasets. Returns vector of data arrays.
+"""
 function _fetch_api_data(d::Vector{Dataset}; kwargs...)
     # Fetch data for each dataset in the vector
     return [_fetch_api_data(dataset; kwargs...) for dataset in d]
 end
 
+"""
+    _fetch_api_data(d::Dict{Symbol, Vector{Dataset}}; kwargs...)
+
+Fetch data for grouped datasets. Returns dictionary with same keys.
+"""
 function _fetch_api_data(d::Dict{Symbol, Vector{Dataset}}; kwargs...)
     # Fetch data for each dataset in the dictionary
     return Dict(k => _fetch_api_data(v; kwargs...) for (k, v) in d)
 end
 
 
+"""
+    _fetch_api_data_timeseries(d::Dataset; time_col::Symbol=:HourDK, kwargs...)
+
+Fetch dataset as timeseries (TSFrame) with parsed datetime column.
+Default time column is `:HourDK`.
+"""
 function _fetch_api_data_timeseries(d::Dataset; time_col::Symbol=:HourDK, kwargs...)::TSFrame
     if isnothing(d._api)
         error("Dataset API is not initialized")
@@ -191,22 +122,27 @@ function _fetch_api_data_timeseries(d::Dataset; time_col::Symbol=:HourDK, kwargs
 end
 
 
+"""
+    _fetch_api_data_timeseries(d::Vector{Dataset}; time_col::Vector{Symbol}, kwargs...)
+
+Fetch multiple datasets as timeseries. Requires matching time column names.
+Returns vector of TSFrame objects.
+"""
 function _fetch_api_data_timeseries(d::Vector{Dataset}; time_col::Vector{Symbol}, kwargs...)::Vector{TSFrame}
     @assert length(time_col) == length(d) "time_col must match the number of datasets"
 
     return [_fetch_api_data_timeseries(dataset; time_col=tt, kwargs...) for (dataset, tt) in zip(d, time_col)]
 end
 
-# TODO:  Need to continue from here
+"""
+    _fetch_api_data_timeseries(d::Dict{Symbol, Vector{Dataset}}; time_col::Dict{Symbol, Vector{Symbol}}, kwargs...)
 
-function _fetch_api_data_timeseries(d::Dict{Symbol, Vector{Dataset}}; time_col::Vector{Symbol}, kwargs...)::Dict{Symbol, Vector{TSFrame}}
-    for (k, v) in d
-        @assert length(v) == length(time_col) "time_col must match the number of datasets for key $k"
-    end
+Fetch grouped datasets as timeseries. Time columns must match dataset structure.
+Returns dictionary of TSFrame vectors.
+"""
+function _fetch_api_data_timeseries(d::Dict{Symbol, Vector{Dataset}}; time_col::Dict{Symbol, Vector{Symbol}}, kwargs...)::Dict{Symbol, Vector{TSFrame}}
+    @assert all(k in keys(d) for k in keys(time_col)) "All keys in time_col must match dataset keys"
+    @assert length(time_col) == length(d) "time_col must match the number of datasets"
 
-    return Dict(k => _fetch_api_data_timeseries(v; time_col=tt, kwargs...) for (k, v, tt) in zip(keys(d), values(d), time_col))
+    return Dict(k => _fetch_api_data_timeseries(v; time_col=time_col[k], kwargs...) for (k, v) in d)
 end
-
-
-
-# Three possible outcomes: Dataset, Vector{Dataset}, or Dict{Symbol, Vector{Dataset}}

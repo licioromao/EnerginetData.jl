@@ -1,34 +1,7 @@
 """
     Dataset
 
-Represents a dataset available from the Energinet Data Service API.
-
-# Fields
-- `title::String`: Human-readable title of the dataset
-- `description::String`: Detailed description of the dataset contents
-- `lastupdated::Union{DateTime, Nothing}`: When the dataset was last updated (optional)
-- `name::String`: Internal dataset name used for API requests
-- `id::Union{Int, Nothing}`: Unique dataset identifier (optional)
-- `_api::Union{EnerginetAPI, Nothing}`: Associated API client for data fetching (private)
-- `columns::Union{Vector{String}, Nothing}`: Available column names in the dataset (optional)
- 
-# Examples
-```julia
-# Create from API response dictionary
-api_data = Dict("title" => "Elspot Prices", "description" => "...", "datasetName" => "ElspotPrices")
-dataset = Dataset(api_data)
-
-# Access dataset properties
-println(title(dataset))
-println(name(dataset))
-```
-
-# Notes
-- Automatically creates an associated API client for data fetching
-- Attempts to discover available columns by fetching a sample record
-- Optional fields may be `nothing` if not available in the source data
-
-See also: [`title`](@ref), [`name`](@ref), [`api`](@ref), [`EnerginetAPI`](@ref)
+Represents a dataset from Energinet Data Service API with metadata and column information.
 """
 struct Dataset 
     title::String
@@ -44,18 +17,6 @@ end
     title(d::Dataset)
 
 Get the human-readable title of a dataset.
-
-# Arguments
-- `d::Dataset`: The dataset object
-
-# Returns
-- `String`: The dataset title
-
-# Examples
-```julia
-dataset_title = title(dataset)
-println("Dataset: \$dataset_title")
-```
 """
 title(d::Dataset) = d.title
 
@@ -63,132 +24,41 @@ title(d::Dataset) = d.title
     description(d::Dataset)
 
 Get the detailed description of a dataset.
-
-# Arguments
-- `d::Dataset`: The dataset object
-
-# Returns
-- `String`: The dataset description
-
-# Examples
-```julia
-info = description(dataset)
-println("Description: \$info")
-```
 """
 description(d::Dataset) = d.description
 
 """
     lastupdated(d::Dataset)
 
-Get the last update timestamp of a dataset.
-
-# Arguments
-- `d::Dataset`: The dataset object
-
-# Returns
-- `Union{DateTime, Nothing}`: Last update time, or `nothing` if not available
-
-# Examples
-```julia
-last_update = lastupdated(dataset)
-if !isnothing(last_update)
-    println("Last updated: \$last_update")
-end
-```
+Get the last update timestamp of a dataset (may be `nothing`).
 """
 lastupdated(d::Dataset) = d.lastupdated
 
 """
     name(d::Dataset)
 
-Get the internal API name of a dataset used for data requests.
-
-# Arguments
-- `d::Dataset`: The dataset object
-
-# Returns
-- `String`: The dataset's API name
-
-# Examples
-```julia
-api_name = name(dataset)  # e.g., "ElspotPrices"
-```
-
-# Notes
-- This is the identifier used in API endpoints like "dataset/ElspotPrices"
+Get the internal API name used for data requests.
 """
 name(d::Dataset) = d.name
 
 """
     id(d::Dataset)
 
-Get the unique identifier of a dataset.
-
-# Arguments
-- `d::Dataset`: The dataset object
-
-# Returns
-- `Union{Int, Nothing}`: Dataset ID, or `nothing` if not available
-
-# Examples
-```julia
-dataset_id = id(dataset)
-if !isnothing(dataset_id)
-    println("Dataset ID: \$dataset_id")
-end
-```
+Get the unique identifier of a dataset (may be `nothing`).
 """
 id(d::Dataset) = d.id
 
 """
     api(d::Dataset)
 
-Get the associated API client for a dataset.
-
-# Arguments
-- `d::Dataset`: The dataset object
-
-# Returns
-- `Union{EnerginetAPI, Nothing}`: Associated API client, or `nothing` if not available
-
-# Examples
-```julia
-client = api(dataset)
-if !isnothing(client)
-    # Use client for custom API requests
-end
-```
-
-# Notes
-- Returns the private `_api` field
-- Used internally for data fetching operations
+Get the associated API client for the dataset.
 """
 api(d::Dataset) = d._api
 
 """
     columns(d::Dataset)
 
-Get the available column names for a dataset.
-
-# Arguments
-- `d::Dataset`: The dataset object
-
-# Returns
-- `Union{Vector{String}, Nothing}`: Vector of column names, or `nothing` if not available
-
-# Examples
-```julia
-cols = columns(dataset)
-if !isnothing(cols)
-    println("Available columns: ", join(cols, ", "))
-end
-```
-
-# Notes
-- Column names are discovered automatically when the Dataset is created
-- Returns `nothing` if column discovery failed or dataset has no data
-- Useful for understanding the structure of the dataset before fetching data
+Get the available column names for the dataset (may be `nothing`).
 """
 columns(d::Dataset) = d.columns
 
@@ -196,78 +66,14 @@ columns(d::Dataset) = d.columns
 """
     lastupdated_readable(d::Dataset)
 
-Format the last updated timestamp in a human-readable format.
-
-# Arguments
-- `d::Dataset`: The dataset object
-
-# Returns
-- `String`: Formatted date string in "dd/mm/yyyy at HH:MM" format
-
-# Throws
-- `MethodError`: If the dataset's `lastupdated` field is `nothing`
-
-# Examples
-```julia
-readable_date = lastupdated_readable(dataset)
-println("Last updated: \$readable_date")  # "Last updated: 24/07/2025 at 14:30"
-```
-
-# Notes
-- Only works if the dataset has a valid `lastupdated` timestamp
-- Format is European-style: day/month/year at hour:minute
+Format the last updated timestamp in human-readable format (dd/mm/yyyy at HH:MM).
 """
 lastupdated_readable(d::Dataset) = Dates.format(d.lastupdated, "dd/mm/yyyy at HH:MM")
 
 """
     Dataset(d::Dict{String, Any})
 
-Construct a Dataset object from an API response dictionary.
-
-# Arguments
-- `d::Dict{String, Any}`: Dictionary containing dataset metadata from the API
-
-# Returns
-- `Dataset`: Fully initialized dataset object with API client and column information
-
-# Required Fields in Dictionary
-- `"title"`: Dataset title
-- `"description"`: Dataset description  
-- `"datasetName"`: Internal API name for the dataset
-
-# Optional Fields in Dictionary
-- `"lastUpdate"`: Last update timestamp (various formats supported)
-- `"datasetId"`: Unique dataset identifier (string or number)
-
-# Examples
-```julia
-# From API response
-api_data = Dict(
-    "title" => "Elspot Prices",
-    "description" => "Hourly electricity spot prices",
-    "datasetName" => "ElspotPrices",
-    "lastUpdate" => "2025-07-24T14:30:00Z",
-    "datasetId" => 123
-)
-dataset = Dataset(api_data)
-```
-
-# Behavior
-- Validates required fields and throws error if missing
-- Attempts to parse dates in multiple formats with fallback to `nothing`
-- Creates an associated API client for data fetching
-- Discovers available columns by fetching a sample record
-- Logs warnings for unparseable optional fields rather than failing
-
-# Throws
-- `ErrorException`: If required fields are missing from the dictionary
-
-# Notes
-- Automatically configures API endpoint based on dataset name
-- Column discovery may fail silently if dataset has no data
-- Uses global `_energinet_api` configuration for API client setup
-
-See also: [`_parse_datetime`](@ref), [`EnerginetAPI`](@ref), [`_fetch_api_data`](@ref)
+Construct Dataset from API response dictionary. Automatically sets up API client and discovers columns.
 """
 function Dataset(d::Dict{String, Any}) 
     # Required fields
