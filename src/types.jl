@@ -11,7 +11,7 @@ Represents a dataset available from the Energinet Data Service API.
 - `id::Union{Int, Nothing}`: Unique dataset identifier (optional)
 - `_api::Union{EnerginetAPI, Nothing}`: Associated API client for data fetching (private)
 - `columns::Union{Vector{String}, Nothing}`: Available column names in the dataset (optional)
-
+ 
 # Examples
 ```julia
 # Create from API response dictionary
@@ -321,7 +321,6 @@ function Dataset(d::Dict{String, Any})
     path_api = joinpath(_energinet_api[:baseurl], "dataset", name)
     api = EnerginetAPI(path_api, _energinet_api[:timeout], _energinet_api[:headers])
 
-    println(api)
     columns = _fetch_api_data(api; limit=1)[1] |> keys |> collect
     # columns = nothing
     

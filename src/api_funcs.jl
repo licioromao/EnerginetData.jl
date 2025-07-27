@@ -139,23 +139,15 @@ custom_datasets = get_datasets(api, pathdatasets="custom/path")
 
 See also: [`Dataset`](@ref), [`api_request`](@ref)
 """
-function get_datasets(api::EnerginetAPI; pathdatasets=joinpath("meta", "Dataset"), include_discontinued::Bool=false)::Vector{Dataset}
+function get_datasets(api::EnerginetAPI; pathdatasets=joinpath("meta", "Dataset"), kwargs...)::Vector{Dataset}
     data = api_request(api, pathdatasets)
     
     datasets = Dataset[]
     
     for item in data
         try
-            # Filter discontinued datasets if requested
-            if (
-                 !include_discontinued 
-                 && haskey(item, "title") 
-                 && occursin(r"discontinued"i, item["title"])
-               )
-                continue
-            end
-            
-            dataset = Dataset(item)
+            name = item["datasetName"]
+            dataset = get_datasets(api, name; kwargs...)
             push!(datasets, dataset)
         catch e
             @warn "Failed to parse dataset" item=item exception=e name=item["datasetName"]

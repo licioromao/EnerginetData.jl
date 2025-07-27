@@ -3,6 +3,7 @@ using JSON
 using EnerginetData
 using Plots, TSFrames
 
+# Intersting datasets for testing
 frequency_datasets = Dict(
     :FCR => ["FcrDK1", "FcrNdDK2", "FcrReservesDK1", "FcrReservesDK2"],
     :aFRR => ["AfrrActivatedAutomatic", "AfrrEnergyActivated", "AfrrReservesDK1", "AfrrReservesNordic"],
@@ -20,29 +21,34 @@ interesting_datates = Dict(
     :miscellaneous => ["PowerSystemRightNow", "PowerSupplierChangePerGridarea", "RealtimeMarket", "RegulatingBalancePowerdata", "Transmissionlines"]
 )
 
-
-# # Set PlotlyJS backend for interactive plots in VSCode
-# Plots.plotlyjs()
-
+# Test code
 _api = EnerginetData.EnerginetAPI()
-# r = EnerginetData.get_datasets(_api, frequency_datasets[:FCR]; include_discontinued=true)
+# r = EnerginetData.get_datasets(_api; include_discontinued=true)
 
-# r₂ = EnerginetData.get_datasets(_api, frequency_datasets; include_discontinued=true)
+r = EnerginetData.get_datasets(_api, "AfrrEnergyActivated"; include_discontinued=true)
+r₁ = EnerginetData.get_datasets(_api, frequency_datasets[:aFRR]; include_discontinued=false)
+r₂ = EnerginetData.get_datasets(_api, frequency_datasets; include_discontinued=false)
 
-r₃ = EnerginetData.get_datasets(_api, interesting_datates; include_discontinued=true)
+d = EnerginetData._fetch_api_data_timeseries(r; 
+    time_col=:ActivationTime,
+    limit=100 
+    # filter="{\"PriceArea\": [\"DK1\"]}"
+    # columns="$(r.columns[1]),$(r.columns[3]),PriceArea"
+)
 
-# r₃ = EnerginetData.get_datasets(_api, "DayAheadPrices"; include_discontinued=true)
-
-
-
-# d = EnerginetData.get_datasets(_api, include_discontinued=false)
+d₁ = EnerginetData._fetch_api_data_timeseries(r₁; 
+    time_col=[:ActivationTime, :HourDK],
+    limit=100 
+    # filter="{\"PriceArea\": [\"DK1\"]}"
+    # columns="$(r₁.columns[1]),$(r₁.columns[3]),PriceArea"
+)
 
 # ex = EnerginetData._fetch_api_data_timeseries(
-#     d[2]; 
+#     d[:aFRR][1]; 
 #     Dict(
-#         :limit=>10000,
+#         :limit=>100,
 #         :filter=>"{\"PriceArea\": [\"DK1\"]}",
-#         :columns=>"$(d[2].columns[4]),$(d[2].columns[5]),HourDK,PriceArea"
+#         :columns=>"$(d[:aFRR][1].columns[4]),$(d[:aFRR][1].columns[5]),HourDK,PriceArea"
 #     )...
 # )
 

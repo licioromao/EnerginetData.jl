@@ -158,7 +158,20 @@ function _fetch_api_data(d::Dataset; kwargs...)
     ) 
 end
 
-function _fetch_api_data_timeseries(d::Dataset; time_col::Symbol=:HourDK, kwargs...)
+# TODO: Continue from here. Need to make this functions and then update the timeseries version
+
+function _fetch_api_data(d::Vector{Dataset}; kwargs...)
+    # Fetch data for each dataset in the vector
+    return [_fetch_api_data(dataset; kwargs...) for dataset in d]
+end
+
+function _fetch_api_data(d::Dict{Symbol, Vector{Dataset}}; kwargs...)
+    # Fetch data for each dataset in the dictionary
+    return Dict(k => _fetch_api_data(v; kwargs...) for (k, v) in d)
+end
+
+
+function _fetch_api_data_timeseries(d::Dataset; time_col::Symbol=:HourDK, kwargs...)::TSFrame
     if isnothing(d._api)
         error("Dataset API is not initialized")
     end
@@ -176,3 +189,24 @@ function _fetch_api_data_timeseries(d::Dataset; time_col::Symbol=:HourDK, kwargs
         return TSFrame(df, time_col)
     end
 end
+
+
+function _fetch_api_data_timeseries(d::Vector{Dataset}; time_col::Vector{Symbol}, kwargs...)::Vector{TSFrame}
+    @assert length(time_col) == length(d) "time_col must match the number of datasets"
+
+    return [_fetch_api_data_timeseries(dataset; time_col=tt, kwargs...) for (dataset, tt) in zip(d, time_col)]
+end
+
+# TODO:  Need to continue from here
+
+function _fetch_api_data_timeseries(d::Dict{Symbol, Vector{Dataset}}; time_col::Vector{Symbol}, kwargs...)::Dict{Symbol, Vector{TSFrame}}
+    for (k, v) in d
+        @assert length(v) == length(time_col) "time_col must match the number of datasets for key $k"
+    end
+
+    return Dict(k => _fetch_api_data_timeseries(v; time_col=tt, kwargs...) for (k, v, tt) in zip(keys(d), values(d), time_col))
+end
+
+
+
+# Three possible outcomes: Dataset, Vector{Dataset}, or Dict{Symbol, Vector{Dataset}}
