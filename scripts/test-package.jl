@@ -3,6 +3,14 @@ using JSON
 using EnerginetData
 using Plots, TSFrames
 
+# Nordic areas
+_bidding_zones = [
+    "DK1", "DK2",
+    "SE1", "SE2", "SE3", "SE4",
+    "NO1", "NO2", "NO3", "NO4", "NO5",
+    "FI", "DE/LU", "GB"
+]
+
 # Intersting datasets for testing
 frequency_datasets = Dict(
     :FCR => ["FcrDK1", "FcrNdDK2", "FcrReservesDK1", "FcrReservesDK2"],
@@ -30,32 +38,43 @@ interesting_datates = Dict(
 
 # Test code
 _api = EnerginetData.EnerginetAPI()
-# r = EnerginetData.get_datasets(_api; include_discontinued=true)
+rp = EnerginetData.get_datasets(_api, frequency_datasets; include_discontinued=false) 
 
-r = EnerginetData.get_datasets(_api, "AfrrEnergyActivated"; include_discontinued=true)
-r₁ = EnerginetData.get_datasets(_api, frequency_datasets[:aFRR]; include_discontinued=false)
-r₂ = EnerginetData.get_datasets(_api, frequency_datasets; include_discontinued=true)
+tmp = 0
+for (k, v) in rp
+    global tmp += count(x -> "PriceArea" in EnerginetData.columns(x), v)
+end
 
-d = EnerginetData._fetch_api_data_timeseries(r; 
-    time_col=:ActivationTime,
-    limit=100 
-    # filter="{\"PriceArea\": [\"DK1\"]}"
-    # columns="$(r.columns[1]),$(r.columns[3]),PriceArea"
-)
 
-d₁ = EnerginetData._fetch_api_data_timeseries(r₁; 
-    time_col=[:ActivationTime, :HourDK],
-    limit=100 
-    # filter="{\"PriceArea\": [\"DK1\"]}"
-    # columns="$(r₁.columns[1]),$(r₁.columns[3]),PriceArea"
-)
+
+
+
+
+
+# r = EnerginetData.get_datasets(_api, "AfrrEnergyActivated"; include_discontinued=true)
+# r₁ = EnerginetData.get_datasets(_api, frequency_datasets[:aFRR]; include_discontinued=false)
+# r₂ = EnerginetData.get_datasets(_api, frequency_datasets; include_discontinued=true)
+
+# d = EnerginetData._fetch_api_data_timeseries(r; 
+#     time_col=:ActivationTime,
+#     limit=100 
+#     # filter="{\"PriceArea\": [\"DK1\"]}"
+#     # columns="$(r.columns[1]),$(r.columns[3]),PriceArea"
+# )
+
+# d₁ = EnerginetData._fetch_api_data_timeseries(r₁; 
+#     time_col=[:ActivationTime, :HourDK],
+#     limit=100 
+#     # filter="{\"PriceArea\": [\"DK1\"]}"
+#     # columns="$(r₁.columns[1]),$(r₁.columns[3]),PriceArea"
+# )
     
-d₂ = EnerginetData._fetch_api_data_timeseries(r₂; 
-    time_col=tmp_dic,
-    limit=1000 
-    # filter="{\"PriceArea\": [\"DK1\"]}"
-    # columns="$(r₂.columns[1]),$(r₂.columns[3]),PriceArea"
-)
+# d₂ = EnerginetData._fetch_api_data_timeseries(r₂; 
+#     time_col=tmp_dic,
+#     limit=1000 
+#     # filter="{\"PriceArea\": [\"DK1\"]}"
+#     # columns="$(r₂.columns[1]),$(r₂.columns[3]),PriceArea"
+# )
 
 # ex = EnerginetData._fetch_api_data_timeseries(
 #     d[:aFRR][1]; 
@@ -77,5 +96,8 @@ d₂ = EnerginetData._fetch_api_data_timeseries(r₂;
 
 # display(p1)
 # # gui(p1)
+
+
+
 
 nothing

@@ -133,3 +133,15 @@ function Dataset(d::Dict{String, Any})
     return Dataset(title, description, lastupdated, name, id, api, columns)
 end
 
+# TODO: Need to parse date strings 
+
+struct OptionAPI
+    start_day::Union{String, Date}
+    end_day::Date
+    columns::String
+    filter::
+    sort::Pair{String, String}
+    offset::Int
+    limit::Int
+end
+
