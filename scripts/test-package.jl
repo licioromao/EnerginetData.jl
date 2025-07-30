@@ -42,38 +42,27 @@ interesting_datates = Dict(
 
 # Test code
 _api = EnerginetData.EnerginetAPI()
-rp = EnerginetData.get_datasets(_api, "AfrrReservesNordic"; include_discontinued=true) 
-   
-d₂ = EnerginetData._fetch_api_data_timeseries(rp; 
-    time_col=:HourDK,
-    limit=100000, 
-    filter="{\"PriceArea\": [\"DK1\"]}"
-    # columns="$(r₂.columns[1]),$(r₂.columns[3]),PriceArea"
+rp = EnerginetData.get_datasets(_api, "AfrrEnergyActivated"; include_discontinued=false) 
+r₁ = EnerginetData.get_datasets(_api, frequency_datasets[:aFRR]; include_discontinued=false)
+r₂ = EnerginetData.get_datasets(_api, frequency_datasets; include_discontinued=false)
+
+dp = EnerginetData._fetch_api_data_timeseries(rp; 
+    limit=1000, 
+    # filter="{\"PriceArea\": [\"DK1\"]}"
 )
 
-plot(d₂[:, [:Index, :aFRR_DownPurchased, :aFRR_UpPurchased]],
-    linewidth=2.0
+d₁ = EnerginetData._fetch_api_data_timeseries(r₁; 
+    limit=1000, 
+    # filter="{\"PriceArea\": [\"DK1\"]}"
+)
+
+d₂ = EnerginetData._fetch_api_data_timeseries(r₂; 
+    limit=1000, 
+    # filter="{\"PriceArea\": [\"DK1\"]}"
 )
 
 
-# @pgf Axis(
-#     {
-#         xlabel=raw"HourDK",
-#         ylabel="Value"
-#     },
-#     Plot(
-#         Table(DataFrame(d₂[:,[:Index, :aFRR_DownPurchased]]))
-#         # d₂[:,"aFRR_DownPurchased"]
-#     )
-# )
 
-
-# plot(d₂, :HourDK, :PriceArea, :Value; 
-#     title="AfrrReservesNordic - PriceArea",
-#     xlabel="HourDK", ylabel="Value",
-#     legend=true, grid=true,
-#     style=:line
-# )
 
 # TODO: Check whether I will decide to include this
 

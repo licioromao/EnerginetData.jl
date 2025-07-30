@@ -102,23 +102,17 @@ end
 Fetch dataset as timeseries (TSFrame) with parsed datetime column.
 Default time column is `:HourDK`.
 """
-function _fetch_api_data_timeseries(d::Dataset; time_col::Symbol=:HourDK, kwargs...)::TSFrame
+function _fetch_api_data_timeseries(d::Dataset; kwargs...)::DataFrame
     if isnothing(d._api)
         error("Dataset API is not initialized")
     end
 
     # Fetch data
     records = _fetch_api_data(d._api; kwargs...)
+    # println(typeof(records))
     df = DataFrame(records)
 
-    df[!, time_col] = _parse_datetime.(df[!, time_col])
-
-    # Ensure time column exists
-    if !(String(time_col) in names(df))
-        error("Time column $time_col not found in dataset")
-    else
-        return TSFrame(df, time_col)
-    end
+    return df
 end
 
 
@@ -128,10 +122,8 @@ end
 Fetch multiple datasets as timeseries. Requires matching time column names.
 Returns vector of TSFrame objects.
 """
-function _fetch_api_data_timeseries(d::Vector{Dataset}; time_col::Vector{Symbol}, kwargs...)::Vector{TSFrame}
-    @assert length(time_col) == length(d) "time_col must match the number of datasets"
-
-    return [_fetch_api_data_timeseries(dataset; time_col=tt, kwargs...) for (dataset, tt) in zip(d, time_col)]
+function _fetch_api_data_timeseries(d::Vector{Dataset}; kwargs...)::Vector{DataFrame}
+    return [_fetch_api_data_timeseries(dataset; kwargs...) for dataset in d]
 end
 
 """
@@ -140,9 +132,6 @@ end
 Fetch grouped datasets as timeseries. Time columns must match dataset structure.
 Returns dictionary of TSFrame vectors.
 """
-function _fetch_api_data_timeseries(d::Dict{Symbol, Vector{Dataset}}; time_col::Dict{Symbol, Vector{Symbol}}, kwargs...)::Dict{Symbol, Vector{TSFrame}}
-    @assert all(k in keys(d) for k in keys(time_col)) "All keys in time_col must match dataset keys"
-    @assert length(time_col) == length(d) "time_col must match the number of datasets"
-
-    return Dict(k => _fetch_api_data_timeseries(v; time_col=time_col[k], kwargs...) for (k, v) in d)
+function _fetch_api_data_timeseries(d::Dict{Symbol, Vector{Dataset}}; kwargs...)::Dict{Symbol, Vector{DataFrame}}
+    return Dict(k => _fetch_api_data_timeseries(v; kwargs...) for (k, v) in d)
 end
