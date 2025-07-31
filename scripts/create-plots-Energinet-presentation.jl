@@ -79,8 +79,8 @@ function _save_figure(processed_data::DataFrame, type_dataset::String, savefile:
     end
 
     if type_dataset == "FCR"
-        title_text = "FCR Regulation ($(price_area))" 
-        _ylabel = L"\text{FCR Purchased (MW)}" 
+        title_text = "FCR-D Regulation ($(price_area))" 
+        _ylabel = L"\text{FCR-D Purchased (MW)}" 
     end
 
     if type_dataset == "mFRR"
@@ -167,7 +167,6 @@ function _save_figure(processed_data::DataFrame, type_dataset::String, savefile:
         # framewidth = 2,
         unique = true
     )
-
 
     ## Position [2,1:4]
     _tmp = processed_data[: , [:DateHour, col[1], col[2], :WeekDayTmp, :Date, :CumSumProd]]
