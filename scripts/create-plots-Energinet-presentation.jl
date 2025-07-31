@@ -242,9 +242,9 @@ frequency_datasets = Dict(
     :mFRR => ["mFRRCapacityMarket", "MfrrCapacityMarketExtra", "MfrrReservesDK1", "MfrrReservesDK2"]
 )
 
+afrr₊ = generate_plot_up_or_down("AfrrReservesNordic", "", [:aFRR_UpPurchased, :aFRR_UpCapPriceEUR]; UpOrDown = "Up", plot_limits = [(nothing, nothing, 0, 4e7), (nothing, nothing, 0, 300), (nothing, nothing, 0, 300), (nothing, nothing, 0, 1e4)], limit = 10000, filter="{\"PriceArea\": [\"DK1\"]}")
 
 afrr₋ = generate_plot_up_or_down("AfrrReservesNordic", "", [:aFRR_DownPurchased, :aFRR_DownCapPriceEUR]; plot_limits = [(nothing, nothing, 0, 5e6), (nothing, nothing, 0, 300), (nothing, nothing, 0, 300), (nothing, nothing, 0, 1e3)], limit = 10000, filter="{\"PriceArea\": [\"DK1\"]}")
-afrr₊ = generate_plot_up_or_down("AfrrReservesNordic", "", [:aFRR_UpPurchased, :aFRR_UpCapPriceEUR]; UpOrDown = "Up", plot_limits = [(nothing, nothing, 0, 4e7), (nothing, nothing, 0, 300), (nothing, nothing, 0, 300), (nothing, nothing, 0, 1e4)], limit = 10000, filter="{\"PriceArea\": [\"DK1\"]}")
 
 fcr = generate_plot_up_or_down("FcrNdDK2", "", [:PurchasedVolumeTotal, :PriceTotalEUR]; plot_limits = [(nothing, nothing, 0, 4e7), (nothing, nothing, 0, 1e3), (nothing, nothing, 0, 1e3), (nothing, nothing, 0, 1e4)], limit = 10000, filter="{\"PriceArea\": [\"DK2\"], \"ProductName\": [\"FCR-D ned\"], \"AuctionType\": [\"Total\"]}")
 
