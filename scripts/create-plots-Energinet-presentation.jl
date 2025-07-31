@@ -251,5 +251,3 @@ fcr = generate_plot_up_or_down("FcrNdDK2", "", [:PurchasedVolumeTotal, :PriceTot
 mfrr₊ = generate_plot_up_or_down("mFRRCapacityMarket", "", [:mFRR_UpPurchased, :mFRR_UpPriceEUR]; UpOrDown = "Up", plot_limits = [(nothing, nothing, 0, 4e7), (nothing, nothing, 0, 1500), (nothing, nothing, 0, 1500), (nothing, nothing, 0, 3e4)], limit = 10000, filter="{\"PriceArea\": [\"DK1\"]}")
 
 mfrr₋ = generate_plot_up_or_down("mFRRCapacityMarket", "", [:mFRR_DownPurchased, :mFRR_DownPriceEUR]; UpOrDown = "Down", plot_limits = [(nothing, nothing, 0, 3e5), (nothing, nothing, 0, 150), (nothing, nothing, 0, 150), (nothing, nothing, 0, 6e2)], limit = 10000, filter="{\"PriceArea\": [\"DK1\"]}")
-
-
