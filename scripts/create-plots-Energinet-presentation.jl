@@ -24,6 +24,16 @@ set_theme!(
 function generate_plot_up_or_down(name_dataset::String, savefile::String, col::Vector{Symbol}; time_col::Symbol=:HourDK, UpOrDown::String="Down", plot_limits=[(nothing, nothing, 0, 4e7), (nothing, nothing, 0, 300)], kwargs...)
     @assert length(col) == 2 "col must have exactly two elements"
 
+    if name_dataset in ["AfrrReservesNordic"]
+        type_dataset = "aFRR"
+    elseif name_dataset in ["FcrNdDK2"]
+        type_dataset = "FCR"
+    elseif name_dataset in ["mFRRCapacityMarket"]
+        type_dataset = "mFRR"
+    else
+        error("Unsupported dataset type for plotting")
+    end
+
     # Initialize API client and fetch dataset metadata
     _api = EnerginetData.EnerginetAPI()
     rp = EnerginetData.get_datasets(_api, name_dataset; include_discontinued=true) 
@@ -52,19 +62,32 @@ function generate_plot_up_or_down(name_dataset::String, savefile::String, col::V
     # Extract date component (without time) for daily aggregations
     transform!(d, :DateHour => (x -> Dates.Date.(x)) => :Date)
 
-    return _save_figure(d, savefile, col; UpOrDown=UpOrDown, plot_limits=plot_limits)
+    return _save_figure(d, type_dataset, savefile, col; UpOrDown=UpOrDown, plot_limits=plot_limits)
   
 end
 
-function _save_figure(processed_data::DataFrame, savefile::String, col::Vector{Symbol}; UpOrDown::String="Down", plot_limits=[(nothing, nothing, 0, 4e7), (nothing, nothing, 0, 300)])
+function _save_figure(processed_data::DataFrame, type_dataset::String, savefile::String, col::Vector{Symbol}; UpOrDown::String="Down", plot_limits=[(nothing, nothing, 0, 4e7), (nothing, nothing, 0, 300)])
     @assert UpOrDown in ["Up", "Down"] "UpOrDown must be either 'Up' or 'Down'"
     @assert length(col) == 2 "col must have exactly two elements"
     @assert length(unique(processed_data[:, :PriceArea])) == 1 "There must be exactly one unique PriceArea value"
 
     price_area = first(processed_data[:, :PriceArea])
 
-    title_text = UpOrDown == "Up" ? "Up aFRR Regulation ($(price_area))" : "Down aFRR Regulation ($(price_area))"
-    _ylabel = UpOrDown == "Up" ? L"\text{aFRR Up Purchased (MW)}" : L"\text{aFRR Down Purchased (MW)}"
+    if type_dataset == "aFRR"
+        title_text = UpOrDown == "Up" ? "Up aFRR Regulation ($(price_area))" : "Down aFRR Regulation ($(price_area))"
+        _ylabel = UpOrDown == "Up" ? L"\text{aFRR Up Purchased (MW)}" : L"\text{aFRR Down Purchased (MW)}"
+    end
+
+    if type_dataset == "FCR"
+        title_text = "FCR Regulation ($(price_area))" 
+        _ylabel = L"\text{FCR Purchased (MW)}" 
+    end
+
+    if type_dataset == "mFRR"
+        title_text = UpOrDown == "Up" ? "Up mFRR Regulation ($(price_area))" : "Down mFRR Regulation ($(price_area))"
+        _ylabel = UpOrDown == "Up" ? L"\text{mFRR Up Purchased (MW)}" : L"\text{mFRR Down Purchased (MW)}"
+    end
+
 
     h = Figure(; 
         size = (800, 600), backgroundcolor = :white,
@@ -152,14 +175,14 @@ function _save_figure(processed_data::DataFrame, savefile::String, col::Vector{S
     aa = groupby(_tmp, [:Date])
 
     _tmp₂ = combine(aa, 
-        col[1] => mean => :aFRRUpPurchasedAvg,
-        col[2] => mean => :aFRRUpCapPriceEURAvg,
+        col[1] => mean => :PurchasedAvg,
+        col[2] => mean => :CapPriceEURAvg,
         :CumSumProd => first => :CumSumProdP,
         :WeekDayTmp => first => :WeekDay
     )
 
     transform!(_tmp₂, :CumSumProdP => (x -> -diff([x;0])) => :DailyExpenditure)
-    transform!(_tmp₂, [:aFRRUpPurchasedAvg, :aFRRUpCapPriceEURAvg]=> ((x,y) -> x .* y) => :DailyExpenditureAvg)
+    transform!(_tmp₂, [:PurchasedAvg, :CapPriceEURAvg]=> ((x,y) -> x .* y) => :DailyExpenditureAvg)
     transform!(_tmp₂, :DailyExpenditureAvg => (x -> cumsum(x)) => :CumulativeExpenditureAvg)
 
     _tmp₃ = filter(row -> row.WeekDay == "Mon", _tmp₂)
@@ -220,20 +243,13 @@ frequency_datasets = Dict(
 )
 
 
-a₋ = generate_plot_up_or_down("AfrrReservesNordic", "", [:aFRR_DownPurchased, :aFRR_DownCapPriceEUR]; plot_limits = [(nothing, nothing, 0, 5e6), (nothing, nothing, 0, 300), (nothing, nothing, 0, 300), (nothing, nothing, 0, 1e3)], limit = 10000, filter="{\"PriceArea\": [\"DK1\"]}")
-a₊ = generate_plot_up_or_down("AfrrReservesNordic", "", [:aFRR_UpPurchased, :aFRR_UpCapPriceEUR]; UpOrDown = "Up", plot_limits = [(nothing, nothing, 0, 4e7), (nothing, nothing, 0, 300), (nothing, nothing, 0, 300), (nothing, nothing, 0, 1e4)], limit = 10000, filter="{\"PriceArea\": [\"DK1\"]}")
+afrr₋ = generate_plot_up_or_down("AfrrReservesNordic", "", [:aFRR_DownPurchased, :aFRR_DownCapPriceEUR]; plot_limits = [(nothing, nothing, 0, 5e6), (nothing, nothing, 0, 300), (nothing, nothing, 0, 300), (nothing, nothing, 0, 1e3)], limit = 10000, filter="{\"PriceArea\": [\"DK1\"]}")
+afrr₊ = generate_plot_up_or_down("AfrrReservesNordic", "", [:aFRR_UpPurchased, :aFRR_UpCapPriceEUR]; UpOrDown = "Up", plot_limits = [(nothing, nothing, 0, 4e7), (nothing, nothing, 0, 300), (nothing, nothing, 0, 300), (nothing, nothing, 0, 1e4)], limit = 10000, filter="{\"PriceArea\": [\"DK1\"]}")
 
-fcr = generate_plot_up_or_down("FcrNdDK2", "", [:FCRPurchased, :FCRPriceEUR]; plot_limits = [(nothing, nothing, 0, 5e6), (nothing, nothing, 0, 300), (nothing, nothing, 0, 300), (nothing, nothing, 0, 1e3)], limit = 10000, filter="\"PriceArea\": [\"DK2\"], \"ProductName\": [\"FCR-D ned\"], \"AuctionType\": [\"Total\"]}")
+fcr = generate_plot_up_or_down("FcrNdDK2", "", [:PurchasedVolumeTotal, :PriceTotalEUR]; plot_limits = [(nothing, nothing, 0, 4e7), (nothing, nothing, 0, 1e3), (nothing, nothing, 0, 1e3), (nothing, nothing, 0, 1e4)], limit = 10000, filter="{\"PriceArea\": [\"DK2\"], \"ProductName\": [\"FCR-D ned\"], \"AuctionType\": [\"Total\"]}")
 
-_api = EnerginetData.EnerginetAPI()
-rp = EnerginetData.get_datasets(_api, "FcrNdDK2"; include_discontinued=true) 
-println(EnerginetData.description(rp))
+mfrr₊ = generate_plot_up_or_down("mFRRCapacityMarket", "", [:mFRR_UpPurchased, :mFRR_UpPriceEUR]; UpOrDown = "Up", plot_limits = [(nothing, nothing, 0, 4e7), (nothing, nothing, 0, 1500), (nothing, nothing, 0, 1500), (nothing, nothing, 0, 3e4)], limit = 10000, filter="{\"PriceArea\": [\"DK1\"]}")
 
+mfrr₋ = generate_plot_up_or_down("mFRRCapacityMarket", "", [:mFRR_DownPurchased, :mFRR_DownPriceEUR]; UpOrDown = "Down", plot_limits = [(nothing, nothing, 0, 3e5), (nothing, nothing, 0, 150), (nothing, nothing, 0, 150), (nothing, nothing, 0, 6e2)], limit = 10000, filter="{\"PriceArea\": [\"DK1\"]}")
 
-d₁ = EnerginetData._fetch_api_data_timeseries(rp; 
-    limit=1000, 
-    filter="{\"PriceArea\": [\"DK2\"], \"ProductName\": [\"FCR-D ned\"], \"AuctionType\": [\"Total\"]}"
-)
-
-nothing
 
