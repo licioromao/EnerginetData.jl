@@ -228,6 +228,13 @@ function _save_figure(processed_data::DataFrame, type_dataset::String, savefile:
         width = 780
     )
 
+    # Save the figure if a filename is provided
+    if !isempty(savefile)
+        # Add .svg extension if not present
+        filename = endswith(savefile, ".svg") ? savefile : savefile * ".svg"
+        save(filename, h)
+        @info "Figure saved as: $filename"
+    end
 
     return h
 
@@ -241,12 +248,37 @@ frequency_datasets = Dict(
     :mFRR => ["mFRRCapacityMarket", "MfrrCapacityMarketExtra", "MfrrReservesDK1", "MfrrReservesDK2"]
 )
 
-afrr₊ = generate_plot_up_or_down("AfrrReservesNordic", "", [:aFRR_UpPurchased, :aFRR_UpCapPriceEUR]; UpOrDown = "Up", plot_limits = [(nothing, nothing, 0, 4e7), (nothing, nothing, 0, 300), (nothing, nothing, 0, 300), (nothing, nothing, 0, 1e4)], limit = 10000, filter="{\"PriceArea\": [\"DK1\"]}")
+opt_filter = [
+    "{\"PriceArea\": [\"DK1\"]}",
+    "{\"PriceArea\": [\"DK1\"]}",
+    "{\"PriceArea\": [\"DK2\"], \"ProductName\": [\"FCR-D ned\"], \"AuctionType\": [\"Total\"]}",   
+    "{\"PriceArea\": [\"DK1\"]}",
+    "{\"PriceArea\": [\"DK1\"]}"
+]
 
-afrr₋ = generate_plot_up_or_down("AfrrReservesNordic", "", [:aFRR_DownPurchased, :aFRR_DownCapPriceEUR]; plot_limits = [(nothing, nothing, 0, 5e6), (nothing, nothing, 0, 300), (nothing, nothing, 0, 300), (nothing, nothing, 0, 1e3)], limit = 10000, filter="{\"PriceArea\": [\"DK1\"]}")
+tmp_dic = Dict(
+    :aFRR₊ => ["AfrrReservesNordic", "figures/afrr-plus.svg", [:aFRR_UpPurchased, :aFRR_UpCapPriceEUR], (4e7, 300, 300, 1e4), opt_filter[1], "Up"], 
+    :aFRR₋ => ["AfrrReservesNordic", "figures/afrr-minus.svg", [:aFRR_DownPurchased, :aFRR_DownCapPriceEUR], (5e6, 300, 300, 1e3), opt_filter[2], "Down"], 
+    :FCR => ["FcrNdDK2", "figures/fcr.svg", [:PurchasedVolumeTotal, :PriceTotalEUR], (4e7, 1e3, 1e3, 1e4), opt_filter[3], "Down"], 
+    :mFRR₊ => ["mFRRCapacityMarket", "figures/mfrr-plus.svg", [:mFRR_UpPurchased, :mFRR_UpPriceEUR], (4e7, 1500, 1500, 3e4), opt_filter[4], "Up"], 
+    :mFRR₋ => ["mFRRCapacityMarket", "figures/mfrr-minus.svg", [:mFRR_DownPurchased, :mFRR_DownPriceEUR], (3e5, 150, 150, 6e2), opt_filter[4], "Down"], 
+)
 
-fcr = generate_plot_up_or_down("FcrNdDK2", "", [:PurchasedVolumeTotal, :PriceTotalEUR]; plot_limits = [(nothing, nothing, 0, 4e7), (nothing, nothing, 0, 1e3), (nothing, nothing, 0, 1e3), (nothing, nothing, 0, 1e4)], limit = 10000, filter="{\"PriceArea\": [\"DK2\"], \"ProductName\": [\"FCR-D ned\"], \"AuctionType\": [\"Total\"]}")
+res = []
 
-mfrr₊ = generate_plot_up_or_down("mFRRCapacityMarket", "", [:mFRR_UpPurchased, :mFRR_UpPriceEUR]; UpOrDown = "Up", plot_limits = [(nothing, nothing, 0, 4e7), (nothing, nothing, 0, 1500), (nothing, nothing, 0, 1500), (nothing, nothing, 0, 3e4)], limit = 10000, filter="{\"PriceArea\": [\"DK1\"]}")
-
-mfrr₋ = generate_plot_up_or_down("mFRRCapacityMarket", "", [:mFRR_DownPurchased, :mFRR_DownPriceEUR]; UpOrDown = "Down", plot_limits = [(nothing, nothing, 0, 3e5), (nothing, nothing, 0, 150), (nothing, nothing, 0, 150), (nothing, nothing, 0, 6e2)], limit = 10000, filter="{\"PriceArea\": [\"DK1\"]}")
+for (key, value) in tmp_dic
+    @info "Generating plot for: $key"
+    _ = generate_plot_up_or_down(value[1], 
+                             value[2], 
+                             value[3]; 
+                             UpOrDown = value[6],
+                             plot_limits = [
+                                (nothing, nothing, 0, value[4][1]),
+                                (nothing, nothing, 0, value[4][2]),
+                                (nothing, nothing, 0, value[4][3]),
+                                (nothing, nothing, 0, value[4][4])
+                            ], 
+                            limit = 10000,
+                            filter = value[5]
+                        )
+end
