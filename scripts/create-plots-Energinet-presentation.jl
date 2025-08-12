@@ -62,7 +62,7 @@ function generate_plot_up_or_down(name_dataset::String, savefile::String, col::V
     # Extract date component (without time) for daily aggregations
     transform!(d, :DateHour => (x -> Dates.Date.(x)) => :Date)
 
-    return _save_figure(d, type_dataset, savefile, col; UpOrDown=UpOrDown, plot_limits=plot_limits)
+    return _save_figure(d, type_dataset, savefile, col; UpOrDown=UpOrDown, plot_limits=plot_limits), rp
   
 end
 
@@ -261,14 +261,16 @@ tmp_dic = Dict(
     :aFRR₋ => ["AfrrReservesNordic", "figures/afrr-minus.svg", [:aFRR_DownPurchased, :aFRR_DownCapPriceEUR], (5e6, 300, 300, 1e3), opt_filter[2], "Down"], 
     :FCR => ["FcrNdDK2", "figures/fcr.svg", [:PurchasedVolumeTotal, :PriceTotalEUR], (4e7, 1e3, 1e3, 1e4), opt_filter[3], "Down"], 
     :mFRR₊ => ["mFRRCapacityMarket", "figures/mfrr-plus.svg", [:mFRR_UpPurchased, :mFRR_UpPriceEUR], (4e7, 1500, 1500, 3e4), opt_filter[4], "Up"], 
-    :mFRR₋ => ["mFRRCapacityMarket", "figures/mfrr-minus.svg", [:mFRR_DownPurchased, :mFRR_DownPriceEUR], (3e5, 150, 150, 6e2), opt_filter[4], "Down"], 
+    :mFRR₋ => ["mFRRCapacityMarket", "figures/mfrr-minus.svg", [:mFRR_DownPurchased, :mFRR_DownPriceEUR], (3e5, 150, 150, 6e2), opt_filter[5], "Down"], 
 )
 
 res = []
 
+rp = []
+
 for (key, value) in tmp_dic
     @info "Generating plot for: $key"
-    _ = generate_plot_up_or_down(value[1], 
+    _, tmp_rp = generate_plot_up_or_down(value[1], 
                              value[2], 
                              value[3]; 
                              UpOrDown = value[6],
@@ -281,4 +283,5 @@ for (key, value) in tmp_dic
                             limit = 10000,
                             filter = value[5]
                         )
+    # append!(rp, tmp_rp)
 end
