@@ -1,22 +1,118 @@
 module EnerginetData
 
 using HTTP
-using JSON
-using Dates 
+using JSON3
+using Dates
 using DataFrames
 
+import Base: *, prod
 
-import Base: joinpath
+include("data-set-types.jl")
 
-_energinet_api = Dict(
-    :baseurl => "https://api.energidataservice.dk",
-    :timeout => 30,  # 30 second timeout
-    :headers => Dict("Accept" => "application/json", "User-Agent" => "EnerginetData.jl"),
-)
+include("package-aux-funcs-and-dics.jl")
+include("set-api.jl")
+include("call-data-sets.jl")
 
-    # Include other source files
-    include("api_funcs.jl")
-    include("types.jl")
-    include("aux.jl")
+export get_data, get_metadata, list_datasets
+
+export DatasetType
+export ElectricityConsumptionDatasetType
+export ElectricityProductionDatasetType
+export ElectricityMarketDatasetType
+export AncillaryServicesDatasetType
+export TransmissionDatasetType
+export EnvironmentDatasetType
+export MunicipalityDatasetType
+export RenewableEnergyDatasetType
+export PhysicalGasDatasetType
+export GasMarketDatasetType
+export GasStorageDatasetType
+
+export ResponseAPI
+export ElectricityConsumptionResponseAPI
+export ElectricityProductionResponseAPI
+export ElectricityMarketResponseAPI
+export AncillaryServicesResponseAPI
+export TransmissionResponseAPI
+export EnvironmentResponseAPI
+export MunicipalityResponseAPI
+export RenewableEnergyResponseAPI
+export PhysicalGasResponseAPI
+export GasMarketResponseAPI
+export GasStorageResponseAPI
+export EnerginetResponse
+
+export AFRRCapacityMarket
+export AFRRCapacityMarketResponseAPI
+
+export mFRRCapacityMarket
+export mFRRCapacityMarketResponseAPI
+export MfrrCapacityMarketExtra
+export MfrrCapacityMarketExtraResponseAPI
+
+export FcrDK1, FcrDK1ResponseAPI
+export FFRDK2, FFRDK2ResponseAPI
+export FcrNdDK2, FcrNdDK2ResponseAPI
+
+export FFRDemandDK2, FFRDemandDK2ResponseAPI
+export InertiaNordicSyncharea, InertiaNordicSynchareaResponseAPI
+
+export ImbalancePrice, ImbalancePriceResponseAPI
+export MfrrEnergyActivationMarket, MfrrEnergyActivationMarketResponseAPI
+
+export CountertradeIntraday, CountertradeIntradayResponseAPI
+export DayAheadPrices, DayAheadPricesResponseAPI
+export ForeignExchange, ForeignExchangeResponseAPI
+export ElectricityProdex5Min, ElectricityProdex5MinResponseAPI
+
+export GenerationProdTypeExchange, GenerationProdTypeExchangeResponseAPI
+export ProductionConsumptionSettlement, ProductionConsumptionSettlementResponseAPI
+export ProductionRegionHour, ProductionRegionHourResponseAPI
+export Forecasts5Min, Forecasts5MinResponseAPI
+export PowerSystemRightNow, PowerSystemRightNowResponseAPI
+
+export AfrrEnergyActivation, AfrrEnergyActivationResponseAPI
+export AfrrLfcActivationLimits, AfrrLfcActivationLimitsResponseAPI
+export AfrrPicassoCorrections, AfrrPicassoCorrectionsResponseAPI
+export AfrrBorderATC, AfrrBorderATCResponseAPI
+
+export CO2Emis, CO2EmisProg, CO2EmisResponseAPI
+export ConsumptionCoverageLocationBased, ConsumptionCoverageTransmission, ConsumptionCoverageResponseAPI
+export ConsumptionCoverageNationalDecl, ConsumptionCoverageNationalResponseAPI
+export DeclarationGridEmission, DeclarationGridEmissionVer
+export DeclarationGridmix, DeclarationGridmixVer
+export DeclarationTransmissionEmission, DeclarationTransmissionEmissionVer
+export DeclarationTransmissionGridmix, DeclarationTransmissionGridmixVer
+export DeclarationEmissionResponseAPI, DeclarationGridmixResponseAPI
+export DeclarationProduction, DeclarationProductionVersion, DeclarationProductionResponseAPI
+export DeclarationImport, DeclarationImportResponseAPI
+export ProductionTypesImport, ProductionTypesImportResponseAPI
+export ReCoverageMunicipality, ReCoverageMunicipalityResponseAPI
+
+export CapacityPerMunicipality, CapacityPerMunicipalityResponseAPI
+export DatahubMeasuringPointStatsMunicipality, DatahubMeasuringPointStatsMunicipalityResponseAPI
+
+export ConsumptionGridAreaHour, ConsumptionGridAreaHourResponseAPI
+export ConsumptionConsumerCategoryHour, ConsumptionConsumerCategoryHourResponseAPI
+export ConsumptionConsumerCategoryMonth, ConsumptionConsumerCategoryMonthResponseAPI
+export PrivateConsumptionHeatingHour, PrivateConsumptionHeatingHourResponseAPI
+export PrivateConsumptionHeatingMonth, PrivateConsumptionHeatingMonthResponseAPI
+export PrivateConsumptionHeatingNationalHour, PrivateConsumptionHeatingNationalHourResponseAPI
+export ConsumptionDK3619IndustryHour, ConsumptionDK3619IndustryHourResponseAPI
+export ConsumptionDK10IndustryYear, ConsumptionDK10IndustryYearResponseAPI
+
+export GridCapacityMapDSO, GridCapacityMapDSOResponseAPI
+export GridCapacityMapTSO, GridCapacityMapTSOResponseAPI
+export ConnectionPointsInGrid, ConnectionPointsInGridResponseAPI
+export Transmissionlines, TransmissionlinesResponseAPI
+
+export EntryExitGasquality, EntryExitGasqualityResponseAPI
+export GasComposition, GasCompositionResponseAPI
+export GasCapacityUsage, GasCapacityUsageResponseAPI
+export GasSystemCommercialBalance, GasSystemCommercialBalanceResponseAPI
+export GasDailyBalancingPrice, GasDailyBalancingPriceResponseAPI
+export StorageCapacity, StorageCapacityResponseAPI
+export StorageNomination, StorageNominationResponseAPI
+export StorageAvailablePct, StorageAvailablePctResponseAPI
 
 end
